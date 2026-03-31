@@ -1,0 +1,44 @@
+services:
+  # ── Backend: Node.js Web Service ──────────────────────────────
+  - type: web
+    name: tuition-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node index.js
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false          # You fill this in Render dashboard
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_PIN_HASH
+        sync: false
+      - key: TWILIO_SID
+        sync: false
+      - key: TWILIO_TOKEN
+        sync: false
+      - key: TWILIO_SMS_NUMBER
+        sync: false
+      - key: TWILIO_WHATSAPP_NUMBER
+        sync: false
+
+  # ── Frontend: Static Site ─────────────────────────────────────
+  - type: web
+    name: tuition-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+    envVars:
+      - key: VITE_API_URL
+        sync: false          # Set to your backend URL after deploying backend
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html   # Needed for React Router to work
